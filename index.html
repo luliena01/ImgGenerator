@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NAI 스튜디오">
+<title>NAI 스튜디오</title>
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--ink:#222;--mut:#6b6b6b;--line:#ddd8d0;--acc:#2f6f8f;--accink:#fff;--warn:#b3541e;--ok:#2d7a4b}
+@media(prefers-color-scheme:dark){:root{--bg:#16181b;--card:#202327;--ink:#ececec;--mut:#9aa0a6;--line:#343a40;--acc:#5ea6c8;--accink:#0d1a21;--warn:#e0905a;--ok:#6fcf97}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+h1{font-size:17px;margin:0 0 6px}
+h2{font-size:15px;margin:0 0 8px}
+nav{display:flex;gap:6px}
+nav button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:15px}
+nav button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+main{max-width:860px;margin:0 auto;padding:12px}
+[hidden]{display:none!important}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+details.card>summary{font-weight:600;min-height:32px;cursor:pointer}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{resize:vertical}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;flex:none}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button.danger{color:var(--warn)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>input,.row>select{flex:1;min-width:110px}
+.chk{display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:0 16px}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0;white-space:pre-line}
+.warn{color:var(--warn)}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--bg);padding:10px;border-radius:10px;max-height:320px;overflow:auto;margin:8px 0 0}
+#genbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;align-items:center}
+#genbar.on{display:flex}
+#genbar .pri{flex:1;max-width:420px}
+#status{font-size:13px;color:var(--mut);flex:1}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.res figure,.gal figure{margin:0}
+.res img{width:100%;border-radius:10px;display:block;background:var(--bg)}
+.meta{font-size:12px;color:var(--mut);margin:6px 0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gal img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;display:block;cursor:pointer;background:var(--bg)}
+.gal .star{position:absolute;right:6px;top:6px;font-size:18px;text-shadow:0 0 3px #000}
+.gal .cell{position:relative}
+.gal .cell.picked img{outline:4px solid var(--acc);outline-offset:-4px;opacity:.75}
+.gal .tick{position:absolute;left:6px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--accink);font-weight:700;display:none;align-items:center;justify-content:center}
+.gal .cell.picked .tick{display:flex}
+dialog{border:none;border-radius:16px;padding:12px;max-width:min(96vw,720px);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog img{width:100%;max-height:70vh;object-fit:contain;border-radius:10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;display:none;max-width:90vw}
+.err{background:#fbeae0;color:#7a2d0a;border:1px solid #e6b99b;border-radius:10px;padding:10px;margin:8px 0;font-size:14px;white-space:pre-wrap;word-break:break-word}
+@media(prefers-color-scheme:dark){.err{background:#3a2418;color:#f1c9ae;border-color:#6b4430}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>NAI 스튜디오</h1>
+  <nav id="tabs" role="tablist">
+    <button data-tab="gen" role="tab">생성</button>
+    <button data-tab="chars" role="tab">인물</button>
+    <button data-tab="gal" role="tab">갤러리</button>
+    <button data-tab="set" role="tab">설정</button>
+  </nav>
+</header>
+<main>
+
+<!-- 생성 -->
+<section id="tab-gen" class="tab">
+  <div class="card">
+    <h2>인물 (여러 명 선택 가능)</h2>
+    <div id="charChips" class="chips"></div>
+    <p class="hint" id="charHint"></p>
+  </div>
+  <div class="card">
+    <h2>장면 태그</h2>
+    <textarea id="scene" rows="3" placeholder="예: on stage, opera house, spotlight, singing, looking at viewer"></textarea>
+    <label for="extraNeg">이번에만 추가할 네거티브 (선택)</label>
+    <input id="extraNeg" autocomplete="off">
+    <label for="sceneName">장면 프리셋</label>
+    <div class="row"><input id="sceneName" placeholder="프리셋 이름" autocomplete="off"><button id="saveScene">현재 장면 저장</button></div>
+    <div id="sceneChips" class="chips" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>시드 · 매수</h2>
+    <div class="row">
+      <input id="seed" inputmode="numeric" placeholder="비우면 매번 랜덤" autocomplete="off">
+      <button id="dice" title="랜덤 시드">🎲</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label class="chk"><input type="checkbox" id="seedLock"> 시드 고정 (매수가 2장 이상이면 +1씩)</label>
+    </div>
+    <label for="count">한 번에 만들 장수 (한 장씩 차례로 요청해요)</label>
+    <select id="count"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+    <label for="favSel">⭐ 저장한 시드</label>
+    <div class="row"><select id="favSel"></select><button id="favUse">시드 적용</button><button id="favScene">장면도 적용</button></div>
+  </div>
+  <details class="card" id="refCard">
+    <summary>레퍼런스 이미지 (선택)</summary>
+    <p class="hint warn">레퍼런스는 Anlas가 더 들 수 있어요. Vibe Transfer와 Precise Reference는 NAI 문서상 같이 쓸 수 없어서 하나만 고를 수 있어요. 세부 필드는 공식 문서로 다 확인하지 못했어요 (요청 미리보기에서 확인 가능).</p>
+    <label>방식</label>
+    <div class="row">
+      <label class="chk"><input type="radio" name="refMode" value="none" checked> 안 씀</label>
+      <label class="chk"><input type="radio" name="refMode" value="precise"> Precise Reference (인물 고정)</label>
+      <label class="chk"><input type="radio" name="refMode" value="vibe"> Vibe Transfer (분위기)</label>
+    </div>
+    <div id="refBody" hidden>
+      <label for="refFile">이미지</label>
+      <input type="file" id="refFile" accept="image/*">
+      <div class="row" style="margin-top:8px"><img id="refThumb" alt="" style="max-width:110px;max-height:150px;border-radius:8px;display:none"><button id="refSaveChar" hidden>선택한 인물의 기본 레퍼런스로 저장</button><button id="refClear" hidden>비우기</button></div>
+      <label for="refStrength">강도 <b id="refStrengthV">0.6</b></label>
+      <input type="range" id="refStrength" min="0" max="1" step="0.05" value="0.6">
+      <div id="refPrecise">
+        <label for="refType">종류</label>
+        <select id="refType"><option value="character&style">character&amp;style (그림체까지)</option><option value="character">character (인물만)</option></select>
+        <label for="refFid">Fidelity <b id="refFidV">0.75</b> (V4.5 기준)</label>
+        <input type="range" id="refFid" min="0" max="1" step="0.05" value="0.75">
+      </div>
+      <div id="refVibe" hidden>
+        <label for="refIE">추출 정보량 <b id="refIEV">0.7</b></label>
+        <input type="range" id="refIE" min="0" max="1" step="0.05" value="0.7">
+        <p class="hint">처음 한 번은 인코딩 요청이 따로 나가요. 같은 이미지·값이면 결과를 이 기기에 저장해 재사용해요.</p>
+      </div>
+      <p class="hint" id="refModelWarn"></p>
+    </div>
+  </details>
+  <details class="card">
+    <summary>합쳐진 요청 미리보기</summary>
+    <p class="hint">토큰과 이미지 데이터는 빼고 보여줘요. 오류가 나면 이 내용과 오류 문구를 알려주세요.</p>
+    <pre id="preview"></pre>
+  </details>
+  <div id="errBox"></div>
+  <div id="results" class="res"></div>
+</section>
+
+<!-- 인물 -->
+<section id="tab-chars" class="tab">
+  <div class="card">
+    <div class="row"><button class="pri" id="charNew">＋ 새 인물</button></div>
+    <p class="hint">여기 적은 태그는 파일처럼 이 기기에 저장돼서, 생성할 때 자동으로 합쳐져요.</p>
+  </div>
+  <div id="charList"></div>
+</section>
+
+<!-- 갤러리 -->
+<section id="tab-gal" class="tab">
+  <div class="card">
+    <div class="row">
+      <select id="galChar"></select>
+      <label class="chk"><input type="checkbox" id="galFav"> ⭐만</label>
+      <button id="galSel">선택</button>
+    </div>
+    <div id="galBar" class="row" style="margin-top:10px" hidden>
+      <b id="galCnt" style="flex:1;min-width:70px">0장 선택</b>
+      <button id="galAll">전체 선택</button>
+      <button id="galShare" class="pri">사진/파일로 저장</button>
+      <button id="galDel" class="danger">삭제</button>
+    </div>
+    <p class="hint">만든 그림은 자동으로 이 기기 브라우저에 저장돼요. 아이패드 사진 앱/파일 앱으로 내보내려면 그림을 열어 「공유·저장」을 누르거나, 「선택」으로 여러 장을 골라 한꺼번에 저장하세요.</p>
+  </div>
+  <div id="gal" class="gal"></div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button id="galMore" hidden>더 보기</button></div>
+</section>
+
+<!-- 설정 -->
+<section id="tab-set" class="tab">
+  <div class="card">
+    <h2>NovelAI 토큰</h2>
+    <label for="token">Persistent API Token (pst-…)</label>
+    <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="여기에만 붙여넣어요">
+    <div class="row" style="margin-top:8px"><label class="chk"><input type="checkbox" id="saveToken"> 이 기기에 저장 (끄면 페이지를 닫을 때마다 다시 입력)</label></div>
+    <div class="row" style="margin-top:8px"><button id="testConn">연결 테스트 / Anlas 확인</button></div>
+    <p class="hint" id="connOut"></p>
+  </div>
+  <div class="card">
+    <h2>생성 기본값</h2>
+    <label for="model">모델 (직접 입력도 가능)</label>
+    <input id="model" list="modelList" autocomplete="off">
+    <datalist id="modelList">
+      <option value="nai-diffusion-4-5-full"><option value="nai-diffusion-4-5-curated"><option value="nai-diffusion-5-full"><option value="nai-diffusion-5-curated"><option value="nai-diffusion-4-full">
+    </datalist>
+    <p class="hint warn">공식 API 문서에는 모델 이름 목록이 없어서, 이 이름들은 비공식 자료 기준이에요. 오류가 나면 이 칸을 고치세요. 레퍼런스를 쓸 땐 4.5 Full을 권해요.</p>
+    <label for="sizeSel">크기</label>
+    <div class="row"><select id="sizeSel"><option value="832x1216">세로 832×1216</option><option value="1216x832">가로 1216×832</option><option value="1024x1024">정사각 1024×1024</option><option value="custom">직접 입력</option></select><input id="width" type="number" inputmode="numeric" step="64"><input id="height" type="number" inputmode="numeric" step="64"></div>
+    <div class="row" style="margin-top:8px"><div style="flex:1"><label for="steps">Steps</label><input id="steps" type="number" inputmode="numeric"></div><div style="flex:1"><label for="scale">Scale</label><input id="scale" type="number" step="0.1" inputmode="decimal"></div><div style="flex:1"><label for="cfgRescale">CFG Rescale</label><input id="cfgRescale" type="number" step="0.05" inputmode="decimal"></div></div>
+    <div class="row" style="margin-top:8px"><div style="flex:1"><label for="sampler">Sampler</label><input id="sampler" list="samplerList" autocomplete="off"></div><div style="flex:1"><label for="noise">Noise schedule</label><input id="noise" list="noiseList" autocomplete="off"></div></div>
+    <datalist id="samplerList"><option value="k_euler_ancestral"><option value="k_euler"><option value="k_dpmpp_2s_ancestral"><option value="k_dpmpp_2m"><option value="k_dpmpp_sde"><option value="k_dpmpp_2m_sde"></datalist>
+    <datalist id="noiseList"><option value="karras"><option value="native"><option value="exponential"><option value="polyexponential"></datalist>
+    <div class="row" style="margin-top:10px"><label class="chk"><input type="checkbox" id="quality"> 품질 태그 자동 추가 (qualityToggle)</label></div>
+    <p class="hint">Sampler / Noise 값은 공식 문서에 목록이 없어서 자유 입력이에요.</p>
+  </div>
+  <div class="card">
+    <h2>모든 그림에 공통으로 붙는 태그</h2>
+    <label for="prefix">앞에 붙일 태그 (예: 화풍, 작가 태그)</label>
+    <textarea id="prefix" rows="2"></textarea>
+    <label for="suffix">뒤에 붙일 태그</label>
+    <textarea id="suffix" rows="2"></textarea>
+    <label for="baseNeg">공통 네거티브</label>
+    <textarea id="baseNeg" rows="2"></textarea>
+  </div>
+  <details class="card">
+    <summary>고급: 서버 주소</summary>
+    <label for="baseUrl">이미지 서버</label>
+    <input id="baseUrl" autocomplete="off" autocapitalize="off">
+    <label for="apiUrl">계정 서버 (연결 테스트용)</label>
+    <input id="apiUrl" autocomplete="off" autocapitalize="off">
+    <p class="hint">브라우저가 NAI 서버 호출을 막으면(CORS) 프록시 주소를 여기에 넣을 수 있어요.</p>
+  </details>
+  <div class="card">
+    <h2>백업</h2>
+    <p class="hint">인물·장면 프리셋·저장한 시드·설정을 글자(JSON)로 복사해 메모 앱 등에 보관할 수 있어요. 그림 파일과 토큰은 들어가지 않아요. 사파리는 오래 안 열면 저장 데이터를 지울 수 있으니, 홈 화면에 추가하고 가끔 백업하세요.</p>
+    <div class="row"><button id="bkExport">백업 만들기</button><button id="bkCopy">복사</button><button id="bkImport">붙여넣은 백업 복원</button></div>
+    <textarea id="bkText" rows="5" style="margin-top:8px" placeholder="백업 JSON"></textarea>
+  </div>
+</section>
+</main>
+
+<div id="genbar"><button class="pri" id="go">그림 생성</button><button id="cancel" hidden>취소</button><span id="status"></span></div>
+<dialog id="viewer"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ───────── 유틸 ───────── */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n==='value')e.value=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}k.flat().forEach(c=>e.append(c&&c.nodeType?c:document.createTextNode(c??'')));return e};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const joinTags=(...a)=>a.map(s=>String(s||'').trim().replace(/^[,\s]+|[,\s]+$/g,'')).filter(Boolean).join(', ');
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2600)};
+const bytesToB64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const b64ToBytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const blobToB64=async b=>bytesToB64(new Uint8Array(await b.arrayBuffer()));
+const randSeed=()=>Math.floor(Math.random()*4294967295);
+const fmtT=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+
+/* ───────── 데이터 (localStorage) ───────── */
+const KEY='naiStudio.v1', TOKEN_KEY='naiStudio.token';
+const DEF={settings:{model:'nai-diffusion-4-5-full',width:832,height:1216,steps:28,scale:5,cfgRescale:0,sampler:'k_euler_ancestral',noise:'karras',quality:true,prefix:'',suffix:'',baseNeg:'',baseUrl:'https://image.novelai.net',apiUrl:'https://api.novelai.net',saveToken:false},characters:[],scenes:[],favorites:[],ui:{charIds:[],scene:'',extraNeg:''}};
+let data;
+function loadData(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}return{settings:{...DEF.settings,...(d.settings||{})},characters:d.characters||[],scenes:d.scenes||[],favorites:d.favorites||[],ui:{...DEF.ui,...(d.ui||{})}}}
+function saveData(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{toast('저장 공간이 부족해요. 백업 후 갤러리를 정리해 주세요.')}}
+data=loadData();
+let token='';try{if(data.settings.saveToken)token=localStorage.getItem(TOKEN_KEY)||''}catch{}
+
+/* ───────── IndexedDB (그림·썸네일·레퍼런스) ───────── */
+const idb=(()=>{let db;const open=()=>db||(db=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('IndexedDB 없음'));const r=indexedDB.open('naiStudio',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('meta',{keyPath:'id'});d.createObjectStore('blobs',{keyPath:'id'});d.createObjectStore('refs',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=async(s,m,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(s,m);const rq=fn(t.objectStore(s));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+  return{put:(s,v)=>tx(s,'readwrite',o=>o.put(v)),get:(s,k)=>tx(s,'readonly',o=>o.get(k)),all:s=>tx(s,'readonly',o=>o.getAll()),del:(s,k)=>tx(s,'readwrite',o=>o.delete(k))}})();
+
+/* ───────── ZIP 읽기 (NAI 응답은 zip) ───────── */
+async function readZip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=u8.length-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('zip 형식이 아니에요');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
+    let d=u8.subarray(ds,ds+cs);
+    if(method===8){if(typeof DecompressionStream==='undefined')throw new Error('이 브라우저는 압축 해제를 지원하지 않아요 (iPadOS 16.4 이상 필요)');d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+    else if(method!==0)throw new Error('지원하지 않는 zip 방식: '+method);
+    out.push({name,data:d});p+=46+nl+xl+cl;
+  }
+  return out;
+}
+const mimeOf=n=>/\.webp$/i.test(n)?'image/webp':/\.jpe?g$/i.test(n)?'image/jpeg':'image/png';
+async function parseImages(res){
+  const ct=res.headers.get('content-type')||'',buf=await res.arrayBuffer(),u=new Uint8Array(buf);
+  if(/json/.test(ct)||u[0]===0x7b){const j=JSON.parse(new TextDecoder().decode(u));if(!j.images)throw new Error('응답에 images가 없어요: '+JSON.stringify(j).slice(0,300));return j.images.map(o=>({blob:new Blob([b64ToBytes(o.image)],{type:'image/png'}),seed:o.seed}))}
+  if(u[0]===0x50&&u[1]===0x4b)return(await readZip(buf)).filter(f=>/\.(png|webp|jpe?g)$/i.test(f.name)).map(f=>({blob:new Blob([f.data],{type:mimeOf(f.name)})}));
+  if(u[0]===0x89&&u[1]===0x50)return[{blob:new Blob([u],{type:'image/png'})}];
+  throw new Error('알 수 없는 응답 형식 ('+ct+')');
+}
+
+/* ───────── 요청 만들기 (순수 함수) ───────── */
+function buildRequest(sel,d=data){
+  const s=d.settings,chars=sel.charIds.map(id=>d.characters.find(c=>c.id===id)).filter(Boolean),multi=chars.length>1;
+  const base=multi?joinTags(s.prefix,sel.scene,s.suffix):joinTags(s.prefix,chars[0]&&chars[0].tags,sel.scene,s.suffix);
+  const neg=joinTags(s.baseNeg,...chars.map(c=>c.neg),sel.sceneNeg,sel.extraNeg);
+  const ctr=[{x:.5,y:.5}];
+  const cc=multi?chars.map(c=>({char_caption:c.tags||'',centers:ctr})):[];
+  const ncc=multi?chars.map(c=>({char_caption:'',centers:ctr})):[];
+  const p={params_version:3,width:+s.width,height:+s.height,scale:+s.scale,steps:+s.steps,sampler:s.sampler,noise_schedule:s.noise,cfg_rescale:+s.cfgRescale,seed:sel.seed,n_samples:1,ucPreset:0,qualityToggle:!!s.quality,negative_prompt:neg,
+    v4_prompt:{caption:{base_caption:base,char_captions:cc},use_coords:false,use_order:true},
+    v4_negative_prompt:{caption:{base_caption:neg,char_captions:ncc},legacy_uc:false}};
+  const r=sel.ref;
+  if(r&&r.mode==='vibe'&&r.enc){p.reference_image_multiple=[r.enc];p.reference_information_extracted_multiple=[+r.ie];p.reference_strength_multiple=[+r.strength];p.normalize_reference_strength_multiple=true}
+  if(r&&r.mode==='precise'&&r.b64){p.director_reference_images=[r.b64];p.director_reference_descriptions=[{caption:{base_caption:r.ptype,char_captions:[]},legacy_uc:false}];p.director_reference_information_extracted=[1];p.director_reference_strength_values=[+r.strength];p.director_reference_secondary_strength_values=[+(1-r.fidelity).toFixed(3)]}
+  return{payload:{input:base,model:s.model,action:'generate',parameters:p},base,neg,chars};
+}
+const redact=(k,v)=>typeof v==='string'&&v.length>200?`<base64 ${v.length}자>`:v;
+
+/* ───────── 현재 선택 상태 ───────── */
+const ref={mode:'none',blob:null,srcKey:null}; // 레퍼런스 슬롯
+function curSel(seed){return{charIds:data.ui.charIds.filter(id=>data.characters.some(c=>c.id===id)),scene:$('#scene').value,extraNeg:$('#extraNeg').value,seed,ref:null}}
+
+/* ───────── 탭 ───────── */
+function showTab(t){$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));$('#genbar').classList.toggle('on',t==='gen');if(t==='gal')renderGallery(true);if(t==='chars')renderChars();try{sessionStorage.setItem('naiTab',t)}catch{}}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)});
+
+/* ───────── 인물 ───────── */
+function renderChars(){
+  const box=$('#charList');box.replaceChildren();
+  if(!data.characters.length)box.append(h('p',{class:'hint'},'아직 인물이 없어요. 「＋ 새 인물」로 만들어 주세요.'));
+  data.characters.forEach(c=>{
+    const upd=(k,v)=>{c[k]=v;saveData();renderChips();updatePreview()};
+    box.append(h('div',{class:'card'},
+      h('label',{},'이름'),h('input',{value:c.name,autocomplete:'off',oninput:e=>upd('name',e.target.value)}),
+      h('label',{},'고정 태그 (매번 자동으로 붙음)'),h('textarea',{rows:4,value:c.tags||'',oninput:e=>upd('tags',e.target.value),placeholder:'1girl, long silver hair, blue eyes, ...'}),
+      h('label',{},'이 인물의 고정 네거티브'),h('textarea',{rows:2,value:c.neg||'',oninput:e=>upd('neg',e.target.value)}),
+      h('label',{},'메모 (그림에는 안 들어가요)'),h('input',{value:c.note||'',autocomplete:'off',oninput:e=>{c.note=e.target.value;saveData()}}),
+      h('div',{class:'row',style:'margin-top:10px'},
+        h('span',{class:'hint',style:'flex:1;margin:0'},c.hasRef?'기본 레퍼런스 있음':'기본 레퍼런스 없음'),
+        c.hasRef?h('button',{onclick:async()=>{await idb.del('refs','char:'+c.id).catch(()=>{});c.hasRef=false;saveData();renderChars()}},'레퍼런스 지우기'):null,
+        h('button',{onclick:()=>{const n={...c,id:uid(),name:c.name+' 복사',hasRef:false};data.characters.push(n);saveData();renderChars();renderChips()}},'복제'),
+        h('button',{class:'danger',onclick:()=>{if(!confirm(`「${c.name||'이름 없음'}」을 삭제할까요?`))return;data.characters=data.characters.filter(x=>x.id!==c.id);data.ui.charIds=data.ui.charIds.filter(x=>x!==c.id);saveData();renderChars();renderChips();updatePreview()}},'삭제'))));
+  });
+}
+$('#charNew').onclick=()=>{data.characters.push({id:uid(),name:'새 인물',tags:'',neg:'',note:'',hasRef:false});saveData();renderChars();renderChips()};
+
+/* ───────── 생성 탭: 칩/프리셋/시드 ───────── */
+function renderChips(){
+  const box=$('#charChips');box.replaceChildren();
+  data.characters.forEach(c=>box.append(h('button',{class:'chip','aria-pressed':String(data.ui.charIds.includes(c.id)),onclick:()=>{const i=data.ui.charIds.indexOf(c.id);i<0?data.ui.charIds.push(c.id):data.ui.charIds.splice(i,1);saveData();renderChips();renderFav();updateRefDefault();updatePreview()}},(data.ui.charIds.includes(c.id)?'✓ ':'')+(c.name||'이름 없음'))));
+  const sel=data.ui.charIds.map(id=>data.characters.find(c=>c.id===id)).filter(Boolean),n=sel.length;
+  $('#charHint').textContent=!data.characters.length?'「인물」 탭에서 먼저 인물을 만들어 주세요.':(n?'선택됨: '+sel.map(c=>c.name||'이름 없음').join(', '):'선택된 인물 없음 (장면 태그만으로 만들어져요)')+(n>1?'\n여러 명이면 인물별 태그가 따로 전달돼요. 인원수 태그(예: 2girls)는 장면 태그에 직접 적어 주세요.':'');
+}
+function renderScenes(){
+  const box=$('#sceneChips');box.replaceChildren();
+  data.scenes.forEach(s=>box.append(h('span',{class:'row',style:'gap:0;flex-wrap:nowrap'},
+    h('button',{class:'chip',onclick:()=>{$('#scene').value=s.tags;data.ui.scene=s.tags;saveData();updatePreview()}},s.name),
+    h('button',{class:'danger',style:'padding:0 10px;border-radius:999px;margin-left:2px','aria-label':'프리셋 삭제',onclick:()=>{data.scenes=data.scenes.filter(x=>x.id!==s.id);saveData();renderScenes()}},'✕'))));
+}
+$('#saveScene').onclick=()=>{const tags=$('#scene').value.trim(),name=$('#sceneName').value.trim()||tags.slice(0,16);if(!tags)return toast('장면 태그를 먼저 적어 주세요');data.scenes.push({id:uid(),name,tags});$('#sceneName').value='';saveData();renderScenes();toast('장면 프리셋을 저장했어요')};
+function renderFav(){
+  const sel=$('#favSel'),ids=data.ui.charIds;sel.replaceChildren();
+  const list=data.favorites.filter(f=>!ids.length||f.charIds.some(i=>ids.includes(i)));
+  if(!list.length)sel.append(h('option',{value:''},'저장한 시드가 없어요'));
+  list.forEach(f=>sel.append(h('option',{value:f.id},`${f.seed} · ${(f.charNames||[]).join('+')||'인물 없음'} · ${(f.scene||'').slice(0,18)}`)));
+}
+const favById=()=>data.favorites.find(f=>f.id===$('#favSel').value);
+$('#favUse').onclick=()=>{const f=favById();if(!f)return;$('#seed').value=f.seed;$('#seedLock').checked=true;updatePreview();toast('시드를 적용했어요 (고정됨)')};
+$('#favScene').onclick=()=>{const f=favById();if(!f)return;$('#seed').value=f.seed;$('#seedLock').checked=true;$('#scene').value=f.scene||'';data.ui.scene=f.scene||'';saveData();updatePreview();toast('시드와 장면을 적용했어요')};
+$('#dice').onclick=()=>{$('#seed').value=randSeed();updatePreview()};
+$('#scene').addEventListener('input',()=>{data.ui.scene=$('#scene').value;saveData();updatePreview()});
+$('#extraNeg').addEventListener('input',()=>{data.ui.extraNeg=$('#extraNeg').value;saveData();updatePreview()});
+$('#seed').addEventListener('input',updatePreview);
+
+/* ───────── 레퍼런스 ───────── */
+const sv=(id,out)=>$(id).addEventListener('input',()=>{$(out).textContent=(+$(id).value).toFixed(2).replace(/0$/,'');updatePreview()});
+sv('#refStrength','#refStrengthV');sv('#refFid','#refFidV');sv('#refIE','#refIEV');
+$$('input[name=refMode]').forEach(r=>r.addEventListener('change',()=>{ref.mode=r.value;$('#refBody').hidden=ref.mode==='none';$('#refPrecise').hidden=ref.mode!=='precise';$('#refVibe').hidden=ref.mode!=='vibe';updateRefDefault();refWarn();updatePreview()}));
+function refWarn(){const m=data.settings.model,v5=/-5-/.test(m);$('#refModelWarn').textContent=ref.mode!=='none'&&v5?'⚠ V5 모델에서 레퍼런스 지원은 문서·자료마다 달라서 확인하지 못했어요. 안 먹으면 모델을 4.5 Full로 바꿔 보세요.':''}
+function setRefBlob(b,key){ref.blob=b;ref.srcKey=key||null;const t=$('#refThumb');if(b){t.src=URL.createObjectURL(b);t.style.display='block'}else{t.removeAttribute('src');t.style.display='none'}$('#refClear').hidden=!b;updateRefBtns()}
+function updateRefBtns(){const first=data.ui.charIds.find(id=>data.characters.some(c=>c.id===id));$('#refSaveChar').hidden=!(ref.blob&&first&&ref.srcKey!=='char:'+first)}
+async function updateRefDefault(){
+  updateRefBtns();if(ref.mode==='none'||ref.blob&&!(ref.srcKey||'').startsWith('char:'))return;
+  const first=data.characters.find(c=>c.id===data.ui.charIds[0]);
+  if(first&&first.hasRef){try{const r=await idb.get('refs','char:'+first.id);if(r)setRefBlob(r.blob,'char:'+first.id);return}catch{}}
+  if((ref.srcKey||'').startsWith('char:'))setRefBlob(null);
+}
+$('#refFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)setRefBlob(f,'file');e.target.value='';updatePreview()});
+function useAsRef(blob){
+  if(ref.mode==='none'){const r=$('input[name=refMode][value=precise]');r.checked=true;r.dispatchEvent(new Event('change'))}
+  setRefBlob(blob,'gallery');showTab('gen');$('#refCard').open=true;$('#refCard').scrollIntoView({block:'start'});updatePreview();toast('레퍼런스로 넣었어요. 방식과 강도를 확인해 주세요');
+}
+$('#refClear').onclick=()=>{setRefBlob(null);updatePreview()};
+$('#refSaveChar').onclick=async()=>{const id=data.ui.charIds.find(i=>data.characters.some(c=>c.id===i)),c=data.characters.find(x=>x.id===id);if(!c||!ref.blob)return;try{await idb.put('refs',{id:'char:'+c.id,blob:ref.blob});c.hasRef=true;saveData();ref.srcKey='char:'+c.id;updateRefBtns();toast(`「${c.name}」의 기본 레퍼런스로 저장했어요`)}catch(e){toast('저장하지 못했어요: '+e.message)}};
+async function padRef(blob){ // NAI 문서: 1024x1536 / 1536x1024 / 1472x1472 캔버스, 검정으로 패딩
+  const url=URL.createObjectURL(blob),img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('이미지를 읽지 못했어요'));i.src=url});
+  const w=img.naturalWidth,hh=img.naturalHeight,r=w/hh,[cw,ch]=r<0.85?[1024,1536]:r>1.18?[1536,1024]:[1472,1472];
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,cw,ch);
+  const k=Math.min(cw/w,ch/hh);g.drawImage(img,(cw-w*k)/2,(ch-hh*k)/2,w*k,hh*k);URL.revokeObjectURL(url);
+  const out=await new Promise(ok=>c.toBlob(ok,'image/png'));return blobToB64(out);
+}
+async function sha1hex(blob){const d=await crypto.subtle.digest('SHA-1',await blob.arrayBuffer());return[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function refForRequest(){ // 요청에 넣을 레퍼런스(필요하면 인코딩 요청 포함)
+  if(ref.mode==='none'||!ref.blob)return null;
+  const strength=+$('#refStrength').value;
+  if(ref.mode==='precise')return{mode:'precise',b64:await padRef(ref.blob),ptype:$('#refType').value,strength,fidelity:+$('#refFid').value};
+  const ie=+$('#refIE').value,model=data.settings.model,key=`vibe:${await sha1hex(ref.blob)}:${ie}:${model}`;let enc;
+  try{const c=await idb.get('refs',key);if(c)enc=c.enc}catch{}
+  if(!enc){
+    setStatus('Vibe 인코딩 중…');
+    const res=await fetch(data.settings.baseUrl.replace(/\/$/,'')+'/ai/encode-vibe',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({image:await blobToB64(ref.blob),information_extracted:ie,model}),signal:abortCtl&&abortCtl.signal});
+    if(!res.ok)throw await httpError(res,'Vibe 인코딩');
+    enc=bytesToB64(new Uint8Array(await res.arrayBuffer()));
+    try{await idb.put('refs',{id:key,enc})}catch{}
+  }
+  return{mode:'vibe',enc,ie,strength};
+}
+
+/* ───────── 미리보기 ───────── */
+let pvT;function updatePreview(){clearTimeout(pvT);pvT=setTimeout(()=>{try{const sel=curSel(+$('#seed').value||'(생성 시 정해짐)');const r={mode:ref.mode,ptype:$('#refType').value,strength:+$('#refStrength').value,fidelity:+$('#refFid').value,ie:+$('#refIE').value,b64:ref.blob?'<이미지>':null,enc:ref.blob?'<인코딩>':null};sel.ref=ref.mode==='none'?null:r;const q=buildRequest(sel);$('#preview').textContent=JSON.stringify(q.payload,redact,2)}catch(e){$('#preview').textContent='미리보기 오류: '+e.message}},150)}
+
+/* ───────── 생성 ───────── */
+let abortCtl=null,busy=false;
+const setStatus=t=>$('#status').textContent=t||'';
+function showErr(msg){$('#errBox').replaceChildren(msg?h('div',{class:'err'},msg):'')}
+async function httpError(res,what){let body='';try{body=(await res.text()).slice(0,500)}catch{}const hint=res.status===401?'\n→ 토큰이 틀렸거나 만료됐을 수 있어요.':res.status===402?'\n→ Anlas나 구독 상태를 확인해 주세요.':res.status===429?'\n→ 요청이 너무 잦아요. 잠시 뒤 다시 해 보세요.':'';return new Error(`${what} 실패 (HTTP ${res.status})\n${body}${hint}`)}
+function netHint(e){return e.name==='AbortError'?new Error('취소했어요'):e instanceof TypeError?new Error('요청이 브라우저에서 막혔거나 네트워크가 끊겼어요.\n가장 흔한 원인은 브라우저의 CORS 차단이에요 (브라우저는 이유를 자세히 알려주지 않아요). 설정 › 고급의 서버 주소로 프록시를 쓰면 해결될 수 있어요.\n원본 오류: '+e.message):e}
+async function thumbOf(blob){try{const url=URL.createObjectURL(blob),img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url}),k=320/Math.max(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82))}catch{return null}}
+async function saveImage(blob,meta){const id=uid();try{await idb.put('blobs',{id,blob});await idb.put('meta',{id,t:Date.now(),meta,thumb:await thumbOf(blob)});return id}catch(e){toast('갤러리에 저장하지 못했어요: '+e.message);return null}}
+const fileName=m=>`nai_${(m.charNames||[]).join('+')||'scene'}_${m.seed}_${new Date(m.t||Date.now()).toISOString().slice(0,16).replace(/[-:T]/g,'')}.png`.replace(/[^\w.+\-가-힣]/g,'_');
+
+async function runGenerate(){
+  if(busy)return;
+  if(!token)return(showTab('set'),toast('설정에서 NovelAI 토큰을 먼저 입력해 주세요'),$('#token').focus());
+  const base0=curSel(0);if(!base0.charIds.length&&!base0.scene.trim())return toast('인물을 고르거나 장면 태그를 적어 주세요');
+  busy=true;abortCtl=new AbortController();$('#go').disabled=true;$('#cancel').hidden=false;showErr('');
+  const n=+$('#count').value,locked=$('#seedLock').checked&&$('#seed').value.trim()!=='',seed0=locked?+$('#seed').value:null;
+  try{
+    const r=await refForRequest();
+    for(let i=0;i<n;i++){
+      const seed=locked?seed0+i:randSeed(),sel=curSel(seed);sel.ref=r;
+      const q=buildRequest(sel);setStatus(`생성 중 ${i+1}/${n}…`);
+      let res;try{res=await fetch(data.settings.baseUrl.replace(/\/$/,'')+'/ai/generate-image',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(q.payload),signal:abortCtl.signal})}catch(e){throw netHint(e)}
+      if(!res.ok)throw await httpError(res,'생성');
+      const imgs=await parseImages(res);if(!imgs.length)throw new Error('응답에 그림이 없어요');
+      for(const im of imgs){
+        const s=im.seed??seed,s2=data.settings,meta={seed:s,charIds:q.chars.map(c=>c.id),charNames:q.chars.map(c=>c.name),scene:sel.scene,extraNeg:sel.extraNeg,model:s2.model,w:s2.width,h:s2.height,steps:s2.steps,scale:s2.scale,sampler:s2.sampler,ref:r?r.mode:'none',base:q.base,t:Date.now()};
+        const id=await saveImage(im.blob,meta);addResult({id,blob:im.blob,meta});
+      }
+    }
+    setStatus('완료');
+  }catch(e){showErr(e.message);setStatus('')}
+  finally{busy=false;abortCtl=null;$('#go').disabled=false;$('#cancel').hidden=true}
+}
+$('#go').onclick=runGenerate;$('#cancel').onclick=()=>abortCtl&&abortCtl.abort();
+
+/* ───────── 결과/갤러리 공통 동작 ───────── */
+const isFav=id=>data.favorites.some(f=>f.imgId===id);
+function toggleFav(id,meta){const i=data.favorites.findIndex(f=>f.imgId===id);if(i>=0){data.favorites.splice(i,1);toast('시드 저장을 해제했어요')}else{data.favorites.unshift({id:uid(),imgId:id,seed:meta.seed,charIds:meta.charIds,charNames:meta.charNames,scene:meta.scene,model:meta.model,t:Date.now()});toast(`⭐ 시드 ${meta.seed} 저장`)}saveData();renderFav()}
+async function shareOrSave(blob,meta){const f=new File([blob],fileName(meta),{type:blob.type||'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=h('a',{href:URL.createObjectURL(blob),download:f.name});document.body.append(a);a.click();a.remove();toast('다운로드했어요 (안 되면 그림을 길게 눌러 저장)')}
+function applyMeta(meta){data.ui.charIds=(meta.charIds||[]).filter(id=>data.characters.some(c=>c.id===id));$('#scene').value=meta.scene||'';$('#extraNeg').value=meta.extraNeg||'';data.ui.scene=meta.scene||'';data.ui.extraNeg=meta.extraNeg||'';$('#seed').value=meta.seed;$('#seedLock').checked=true;saveData();renderChips();renderFav();updatePreview();showTab('gen');toast('설정을 불러왔어요 (시드 고정)')}
+function metaLine(m){return `시드 ${m.seed} · ${(m.charNames||[]).join('+')||'인물 없음'} · ${m.model}`}
+function addResult(rec){
+  const url=URL.createObjectURL(rec.blob),favB=h('button',{},isFav(rec.id)?'⭐ 해제':'☆ 시드 저장');
+  favB.onclick=()=>{if(!rec.id)return toast('갤러리 저장이 안 돼서 시드만 저장할 수 없어요');toggleFav(rec.id,rec.meta);favB.textContent=isFav(rec.id)?'⭐ 해제':'☆ 시드 저장'};
+  $('#results').prepend(h('figure',{},h('img',{src:url,alt:'생성된 그림'}),h('div',{class:'meta'},metaLine(rec.meta)),h('div',{class:'row'},favB,h('button',{onclick:()=>shareOrSave(rec.blob,rec.meta)},'공유·저장'))));
+}
+
+/* ───────── 갤러리 ───────── */
+let galAll=[],galShown=0,galSelMode=false,pendingFiles=null;const GP=40,galPicked=new Set();
+const galList=()=>{const v=$('#galChar').value;return galAll.filter(m=>(!v||(m.meta.charIds||[]).includes(v))&&(!$('#galFav').checked||isFav(m.id)))};
+function updGalBar(){$('#galBar').hidden=!galSelMode;$('#galCnt').textContent=galPicked.size+'장 선택';$('#galSel').textContent=galSelMode?'선택 끝내기':'선택';$('#galDel').disabled=!galPicked.size;$('#galShare').disabled=!galPicked.size;if(!pendingFiles)$('#galShare').textContent='사진/파일로 저장'}
+$('#galSel').onclick=()=>{galSelMode=!galSelMode;if(!galSelMode){galPicked.clear();pendingFiles=null}updGalBar();galShown=0;renderGallery(false)};
+$('#galAll').onclick=()=>{const l=galList();const all=l.every(m=>galPicked.has(m.id));l.forEach(m=>all?galPicked.delete(m.id):galPicked.add(m.id));pendingFiles=null;updGalBar();galShown=0;renderGallery(false)};
+async function shareFiles(files){
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});pendingFiles=null;updGalBar();return}}
+  catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError'){pendingFiles=files;$('#galShare').textContent=`저장 창 열기 (${files.length}장)`;toast('한 번 더 눌러 주세요');return}}
+  files.forEach((f,i)=>setTimeout(()=>{const a=h('a',{href:URL.createObjectURL(f),download:f.name});document.body.append(a);a.click();a.remove()},i*500));toast('한 장씩 다운로드해요 (확인 창이 뜨면 허용해 주세요)');
+}
+$('#galShare').onclick=async()=>{
+  if(pendingFiles)return shareFiles(pendingFiles);
+  const files=[];for(const id of galPicked){const rec=await idb.get('blobs',id).catch(()=>null),m=galAll.find(x=>x.id===id);if(rec&&m)files.push(new File([rec.blob],fileName({...m.meta,t:m.t}),{type:rec.blob.type||'image/png'}))}
+  if(!files.length)return toast('불러올 그림이 없어요');
+  shareFiles(files);
+};
+$('#galDel').onclick=async()=>{const n=galPicked.size;if(!n||!confirm(`선택한 ${n}장을 삭제할까요? 되돌릴 수 없어요.`))return;
+  for(const id of galPicked){await idb.del('blobs',id).catch(()=>{});await idb.del('meta',id).catch(()=>{});data.favorites=data.favorites.filter(f=>f.imgId!==id)}
+  galPicked.clear();saveData();renderFav();updGalBar();renderGallery(true);toast(`${n}장을 삭제했어요`)};
+async function renderGallery(reload){
+  const sel=$('#galChar');if(reload){let all=[];try{all=await idb.all('meta')}catch{}galAll=all.sort((a,b)=>b.t-a.t);const cur=sel.value;sel.replaceChildren(h('option',{value:''},'모든 인물'),...data.characters.map(c=>h('option',{value:c.id},c.name)));sel.value=cur&&[...sel.options].some(o=>o.value===cur)?cur:'';galShown=0}
+  const list=galList();
+  const box=$('#gal');if(!galShown)box.replaceChildren();
+  if(!list.length){box.replaceChildren(h('p',{class:'hint'},'아직 그림이 없어요.'));$('#galMore').hidden=true;return}
+  list.slice(galShown,galShown+GP).forEach(m=>{const cell=h('div',{class:'cell'+(galPicked.has(m.id)?' picked':'')});const im=h('img',{alt:'',loading:'lazy',onclick:()=>{if(!galSelMode)return openViewer(m);pendingFiles=null;galPicked.has(m.id)?galPicked.delete(m.id):galPicked.add(m.id);cell.classList.toggle('picked',galPicked.has(m.id));updGalBar()}});if(m.thumb)im.src=URL.createObjectURL(m.thumb);cell.append(im,h('span',{class:'tick'},'✓'));if(isFav(m.id))cell.append(h('span',{class:'star'},'⭐'));box.append(cell)});
+  galShown+=GP;$('#galMore').hidden=galShown>=list.length;
+}
+$('#galMore').onclick=()=>renderGallery(false);$('#galChar').onchange=()=>{galShown=0;renderGallery(false)};$('#galFav').onchange=()=>{galShown=0;renderGallery(false)};
+async function openViewer(m){
+  const rec=await idb.get('blobs',m.id).catch(()=>null);if(!rec)return toast('원본을 찾지 못했어요');
+  const v=$('#viewer'),url=URL.createObjectURL(rec.blob),favB=h('button',{},isFav(m.id)?'⭐ 해제':'☆ 시드 저장');
+  favB.onclick=()=>{toggleFav(m.id,m.meta);favB.textContent=isFav(m.id)?'⭐ 해제':'☆ 시드 저장'};
+  v.replaceChildren(h('img',{src:url,alt:''}),h('div',{class:'meta'},fmtT(m.t)+' · '+metaLine(m.meta)),h('div',{class:'meta'},'장면: '+(m.meta.scene||'(없음)')),
+    h('div',{class:'row'},favB,h('button',{onclick:()=>shareOrSave(rec.blob,{...m.meta,t:m.t})},'공유·저장'),h('button',{onclick:()=>{v.close();applyMeta(m.meta)}},'이 설정으로 다시'),h('button',{onclick:()=>{v.close();useAsRef(rec.blob)}},'레퍼런스로 쓰기'),
+      h('button',{class:'danger',onclick:async()=>{if(!confirm('이 그림을 삭제할까요?'))return;await idb.del('blobs',m.id).catch(()=>{});await idb.del('meta',m.id).catch(()=>{});data.favorites=data.favorites.filter(f=>f.imgId!==m.id);saveData();renderFav();v.close();renderGallery(true)}},'삭제'),h('button',{onclick:()=>v.close()},'닫기')));
+  v.showModal();
+}
+$('#viewer').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+
+/* ───────── 설정 ───────── */
+function bindSetting(id,key,type){const el=$(id);if(type==='bool')el.checked=!!data.settings[key];else el.value=data.settings[key];el.addEventListener('input',()=>{data.settings[key]=type==='bool'?el.checked:type==='num'?(el.value===''?'':+el.value):el.value;saveData();if(key==='model')refWarn();updatePreview()})}
+[['#model','model'],['#steps','steps','num'],['#scale','scale','num'],['#cfgRescale','cfgRescale','num'],['#sampler','sampler'],['#noise','noise'],['#quality','quality','bool'],['#prefix','prefix'],['#suffix','suffix'],['#baseNeg','baseNeg'],['#baseUrl','baseUrl'],['#apiUrl','apiUrl'],['#width','width','num'],['#height','height','num']].forEach(a=>bindSetting(...a));
+function syncSize(){const v=data.settings.width+'x'+data.settings.height,o=[...$('#sizeSel').options].some(x=>x.value===v);$('#sizeSel').value=o?v:'custom'}
+$('#sizeSel').onchange=e=>{if(e.target.value==='custom')return;const[w,hh]=e.target.value.split('x').map(Number);data.settings.width=w;data.settings.height=hh;$('#width').value=w;$('#height').value=hh;saveData();updatePreview()};
+['#width','#height'].forEach(i=>$(i).addEventListener('input',syncSize));syncSize();
+$('#token').value=token;
+$('#token').addEventListener('input',e=>{token=e.target.value.trim();if(data.settings.saveToken)try{localStorage.setItem(TOKEN_KEY,token)}catch{}});
+$('#saveToken').checked=!!data.settings.saveToken;
+$('#saveToken').addEventListener('change',e=>{data.settings.saveToken=e.target.checked;saveData();try{e.target.checked?localStorage.setItem(TOKEN_KEY,token):localStorage.removeItem(TOKEN_KEY)}catch{}});
+$('#testConn').onclick=async()=>{const o=$('#connOut');if(!token){o.textContent='토큰을 먼저 입력해 주세요.';return}o.textContent='확인 중…';
+  try{const r=await fetch(data.settings.apiUrl.replace(/\/$/,'')+'/user/subscription',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw await httpError(r,'계정 확인');const j=await r.json(),t=j.trainingStepsLeft||{},a=(t.fixedTrainingStepsLeft??null)!==null?(t.fixedTrainingStepsLeft||0)+(t.purchasedTrainingSteps||0):null;o.textContent='연결 OK · '+(a!==null?`Anlas 약 ${a}`:'응답: '+JSON.stringify(j).slice(0,200))}catch(e){o.textContent='실패: '+netHint(e).message}};
+/* 백업 */
+$('#bkExport').onclick=()=>{$('#bkText').value=JSON.stringify({v:1,settings:data.settings,characters:data.characters,scenes:data.scenes,favorites:data.favorites},null,1)};
+$('#bkCopy').onclick=async()=>{if(!$('#bkText').value)$('#bkExport').click();try{await navigator.clipboard.writeText($('#bkText').value);toast('복사했어요')}catch{$('#bkText').select();toast('선택된 글자를 직접 복사해 주세요')}};
+$('#bkImport').onclick=()=>{try{const j=JSON.parse($('#bkText').value);if(!Array.isArray(j.characters))throw new Error('인물 목록이 없어요');if(!confirm('현재 인물·프리셋·시드·설정을 이 백업으로 바꿀까요?'))return;data={...loadData(),settings:{...DEF.settings,...(j.settings||{})},characters:j.characters,scenes:j.scenes||[],favorites:j.favorites||[]};saveData();location.reload()}catch(e){toast('복원 실패: '+e.message)}};
+
+/* ───────── 시작 ───────── */
+$('#scene').value=data.ui.scene||'';$('#extraNeg').value=data.ui.extraNeg||'';
+renderChips();renderScenes();renderFav();renderChars();updatePreview();
+let t0='gen';try{t0=sessionStorage.getItem('naiTab')||'gen'}catch{}showTab(t0);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+window.__nai={buildRequest,readZip,parseImages,getData:()=>data,setData:d=>{data=d}};
+</script>
+</body>
+</html>
